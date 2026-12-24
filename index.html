@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Pulls - Comic Store Pull List Manager</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Lucide Icons for crisp, modern dashboard symbols -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Bangers&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+
+  <!-- Top Navigation Bar -->
+  <header class="top-bar">
+    <div class="logo-area">
+      <div class="logo-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="speech-bubble"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><circle cx="9" cy="10" r="1" fill="currentColor"></circle><circle cx="13" cy="10" r="1" fill="currentColor"></circle><circle cx="17" cy="10" r="1" fill="currentColor"></circle></svg>
+      </div>
+      <div class="logo-text">
+        <h1>PANEL PULLS</h1>
+        <p>Metropolis Comics & Collectibles • Admin Portal</p>
+      </div>
+    </div>
+
+    <div class="search-global">
+      <i data-lucide="search" class="search-icon"></i>
+      <input type="text" id="globalSearch" placeholder="Search subscribers, pull lists, comic titles, or box numbers...">
+    </div>
+
+    <div class="top-bar-actions">
+      <span class="status-badge connected">
+        <span class="pulse-dot"></span>
+        Connected to Diamond/Lunar Distribution
+      </span>
+      <button class="notification-btn" aria-label="Notifications">
+        <i data-lucide="bell"></i>
+        <span class="badge-dot"></span>
+      </button>
+      <div class="user-profile">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&h=100&q=80" alt="Admin Avatar" class="avatar-img">
+        <div class="user-info">
+          <span class="user-name">Alex Mercer</span>
+          <span class="user-role">Admin</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+      <ul class="nav-links">
+        <li><a href="#" class="nav-item"><i data-lucide="layout-dashboard"></i> <span>Dashboard</span></a></li>
+        <li><a href="#" class="nav-item active"><i data-lucide="list-checks"></i> <span>Pull Lists (Active)</span></a></li>
+        <li><a href="#" class="nav-item"><i data-lucide="users"></i> <span>Subscribers</span></a></li>
+        <li><a href="#" class="nav-item"><i data-lucide="calendar"></i> <span>Release Calendar</span></a></li>
+        <li><a href="#" class="nav-item"><i data-lucide="package"></i> <span>Pull Orders & Boxes</span></a></li>
+        <li><a href="#" class="nav-item"><i data-lucide="book-open"></i> <span>Catalog & Inventory</span></a></li>
+        <li><a href="#" class="nav-item"><i data-lucide="bar-chart-3"></i> <span>Reports</span></a></li>
+        <li><a href="#" class="nav-item"><i data-lucide="settings"></i> <span>Settings</span></a></li>
+      </ul>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Summary Metrics Cards -->
+      <section class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-icon blue"><i data-lucide="list-todo"></i></div>
+          <div class="metric-data">
+            <span class="metric-title">Active Pull Lists</span>
+            <h2 id="metric-active-count">1,248</h2>
+            <span class="metric-trend up">+4.2% this month</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon yellow"><i data-lucide="calendar-check"></i></div>
+          <div class="metric-data">
+            <span class="metric-title">This Week's Pulls</span>
+            <h2 id="metric-pull-issues">842 Issues</h2>
+            <span class="metric-label">Ready to Pull</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon purple"><i data-lucide="book"></i></div>
+          <div class="metric-data">
+            <span class="metric-title">Subscribed Titles</span>
+            <h2 id="metric-subscribed-titles">384</h2>
+            <span class="metric-label">Series tracked</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon red"><i data-lucide="archive"></i></div>
+          <div class="metric-data">
+            <span class="metric-title">Unclaimed Pull Boxes</span>
+            <h2 id="metric-unclaimed-boxes">42</h2>
+            <span class="metric-trend urgent">Requires follow-up</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pull List CRUD Core Workspace -->
+      <section class="workspace-card">
+        <div class="workspace-header">
+          <h2>Pull List Management</h2>
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="all">All Subscribers (<span id="count-all">4</span>)</button>
+            <button class="tab-btn" data-tab="series">By Series (384)</button>
+            <button class="tab-btn" data-tab="pending">Pending Releases</button>
+            <button class="tab-btn" data-tab="hold">Flagged/Hold (<span id="count-hold">1</span>)</button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="filters-bar">
+          <div class="filter-group search-filter">
+            <i data-lucide="search"></i>
+            <input type="text" id="tableSearch" placeholder="Filter by subscriber name or box...">
+          </div>
+          <div class="filter-group">
+            <label for="publisherFilter">Publisher</label>
+            <select id="publisherFilter">
+              <option value="all">All Publishers</option>
+              <option value="Marvel">Marvel</option>
+              <option value="DC">DC</option>
+              <option value="Image">Image</option>
+              <option value="IDW">IDW</option>
+              <option value="BOOM!">BOOM!</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="statusFilter">Status</label>
+            <select id="statusFilter">
+              <option value="all">Active, On Hold, Paused</option>
+              <option value="Active">Active</option>
+              <option value="On Hold">On Hold</option>
+              <option value="Paused">Paused</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-new-pull" id="btnCreateNew">
+            <i data-lucide="plus"></i> New Pull List
+          </button>
+        </div>
+
+        <!-- Subscribers Table -->
+        <div class="table-container">
+          <table class="pull-list-table">
+            <thead>
+              <tr>
+                <th width="28%">Subscriber</th>
+                <th width="10%">Pull Count</th>
+                <th width="30%">Subscribed Titles</th>
+                <th width="12%">Variant Pref</th>
+                <th width="10%">Hold Status</th>
+                <th width="12%">Last Picked Up</th>
+                <th width="8%">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="subscriberTableBody">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Drawer / Side Panel (Create & Update CRUD Panel) -->
+    <aside class="side-drawer" id="pullListDrawer">
+      <div class="drawer-header">
+        <h3 id="drawerTitle">Manage Pull List: Peter Parker (Box #042)</h3>
+        <button class="btn-close-drawer" id="btnCloseDrawer" aria-label="Close panel">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="drawer-tabs">
+        <button class="drawer-tab-btn active" id="tabModeEdit">Edit Pull List</button>
+        <button class="drawer-tab-btn" id="tabModeAddTitle">+ Add New Subscription</button>
+      </div>
+
+      <div class="drawer-content">
+        <form id="pullListForm" onsubmit="event.preventDefault();">
+          <!-- Hidden inputs for tracking state -->
+          <input type="hidden" id="editSubscriberId" value="">
+
+          <!-- Subscriber Identification -->
+          <div class="form-section">
+            <label class="form-label">Subscriber Search & Details</label>
+            <div class="subscriber-meta-box">
+              <div class="sub-avatar-container">
+                <img id="drawerAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&h=100&q=80" alt="" class="drawer-sub-avatar">
+              </div>
+              <div class="sub-details-inputs">
+                <input type="text" id="formSubName" class="form-input" placeholder="Subscriber Full Name" required>
+                <div class="sub-meta-row">
+                  <input type="text" id="formSubBox" class="form-input-small" placeholder="Box #042" required>
+                  <input type="email" id="formSubEmail" class="form-input-small" placeholder="email@domain.com" required>
+                  <select id="formSubStatus" class="form-select-status">
+                    <option value="Active">Active</option>
+                    <option value="On Hold">On Hold</option>
+                    <option value="Paused">Paused</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add Title Box -->
+          <div class="form-section add-title-box">
+            <div class="form-row-split">
+              <div class="form-field wide">
+                <label class="form-label">Add Title</label>
+                <select id="formAddTitleSelect" class="form-select">
+                  <option value="" disabled selected>Select a Comic Series...</option>
+                  <option value="The Amazing Spider-Man (2024)" data-publisher="Marvel" data-cover="spiderman.jpg">The Amazing Spider-Man (2024) [Marvel]</option>
+                  <option value="Daredevil (2023)" data-publisher="Marvel" data-cover="daredevil.jpg">Daredevil (2023) [Marvel]</option>
+                  <option value="Nightwing" data-publisher="DC" data-cover="nightwing.jpg">Nightwing (2023) [DC]</option>
+                  <option value="Batman" data-publisher="DC" data-cover="batman.jpg">Batman (2016) [DC]</option>
+                  <option value="Detective Comics" data-publisher="DC" data-cover="detective.jpg">Detective Comics [DC]</option>
+                  <option value="Saga" data-publisher="Image" data-cover="saga.jpg">Saga [Image]</option>
+                  <option value="Something is Killing the Children" data-publisher="BOOM!" data-cover="sikc.jpg">Something is Killing the Children [BOOM!]</option>
+                  <option value="X-Men" data-publisher="Marvel" data-cover="xmen.jpg">X-Men (2024) [Marvel]</option>
+                  <option value="Teenage Mutant Ninja Turtles" data-publisher="IDW" data-cover="tmnt.jpg">TMNT (2024) [IDW]</option>
+                </select>
+              </div>
+              <div class="form-field narrow">
+                <label class="form-label">Quantity</label>
+                <input type="number" id="formAddQty" class="form-input" value="1" min="1" max="10">
+              </div>
+            </div>
+
+            <div class="form-row-split mt-2">
+              <div class="form-field wide">
+                <label class="form-label">Cover Preference</label>
+                <select id="formCoverPref" class="form-select">
+                  <option value="Regular A">Regular A</option>
+                  <option value="Variant B">Variant B</option>
+                  <option value="Variant C">Variant C</option>
+                  <option value="1:25 Ratio Incentive">1:25 Ratio Incentive</option>
+                  <option value="All Covers">All Covers</option>
+                </select>
+              </div>
+              <div class="form-field narrow btn-add-title-container">
+                <button type="button" class="btn btn-secondary" id="btnAddTitleToList">Add</button>
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <label class="checkbox-container">
+                <input type="checkbox" id="formIncludeAnnuals" checked>
+                <span class="checkmark"></span>
+                Include Annuals
+              </label>
+              <label class="checkbox-container">
+                <input type="checkbox" id="formIncludeCrossovers" checked>
+                <span class="checkmark"></span>
+                Include Crossovers
+              </label>
+            </div>
+          </div>
+
+          <!-- Subscribed Titles List -->
+          <div class="form-section">
+            <label class="form-label">Subscribed Titles List</label>
+            <div class="subscribed-titles-scroller" id="drawerTitlesList">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Drawer Action Footer -->
+          <div class="drawer-footer">
+            <button type="button" class="btn btn-danger-outline" id="btnDeletePullList">
+              <i data-lucide="trash-2"></i> Delete Pull List
+            </button>
+            <div class="footer-right-btns">
+              <button type="button" class="btn btn-neutral" id="btnCancelDrawer">Cancel</button>
+              <button type="button" class="btn btn-accent" id="btnSavePullList">Save Changes</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
