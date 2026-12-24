@@ -104,11 +104,21 @@ const btnAddTitleToList = document.getElementById("btnAddTitleToList");
 const drawerTitlesList = document.getElementById("drawerTitlesList");
 const drawerAvatar = document.getElementById("drawerAvatar");
 
+// Draw icons if the Lucide CDN script loaded; the app still works without them
+function refreshIcons() {
+  if (window.lucide) window.lucide.createIcons();
+}
+
+// CSS-safe class name for a publisher, e.g. "BOOM!" -> "boom"
+function publisherClass(publisher) {
+  return publisher.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
 // Initialize application
 document.addEventListener("DOMContentLoaded", () => {
   renderTable();
   updateMetrics();
-  lucide.createIcons();
+  refreshIcons();
 
   // Event Listeners
   tableSearch.addEventListener("input", renderTable);
@@ -145,7 +155,7 @@ function showToast(message, type = "success") {
     <span>${message}</span>
   `;
   container.appendChild(toast);
-  lucide.createIcons();
+  refreshIcons();
   setTimeout(() => toast.remove(), 3500);
 }
 
@@ -212,7 +222,7 @@ function renderTable() {
     
     // Covers preview markup
     const coversMarkup = item.titles.slice(0, 3).map(t => {
-      const pubClass = t.publisher.toLowerCase();
+      const pubClass = publisherClass(t.publisher);
       return `
         <div class="comic-wrapper" title="${t.name} (Qty: ${t.qty})">
           <div class="comic-cover-thumb">
@@ -272,7 +282,7 @@ function renderTable() {
     tableBody.appendChild(tr);
   });
 
-  lucide.createIcons();
+  refreshIcons();
 }
 
 // CRUD: CREATE - Open Drawer in "New Pull" mode
@@ -379,7 +389,7 @@ function renderDrawerTitles() {
           <div style="font-size: 6px; font-weight: bold; text-align: center; padding-top: 6px; color: #888;">
             ${t.name.split(' ')[0]}
           </div>
-          <div class="publisher-tag ${t.publisher.toLowerCase()}" style="font-size: 0.45rem;">${t.publisher}</div>
+          <div class="publisher-tag ${publisherClass(t.publisher)}" style="font-size: 0.45rem;">${t.publisher}</div>
         </div>
         <div class="drawer-title-meta">
           <span class="drawer-title-name">${t.name}</span>
@@ -400,7 +410,7 @@ function renderDrawerTitles() {
     drawerTitlesList.appendChild(itemDiv);
   });
 
-  lucide.createIcons();
+  refreshIcons();
 }
 
 window.updateTitleQty = function(index, delta) {
