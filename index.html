@@ -16,6 +16,9 @@
 
   <!-- Top Navigation Bar -->
   <header class="top-bar">
+    <button class="menu-btn" id="btnMenu" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false">
+      <i data-lucide="menu"></i>
+    </button>
     <div class="logo-area">
       <div class="logo-icon">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="speech-bubble"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><circle cx="9" cy="10" r="1" fill="currentColor"></circle><circle cx="13" cy="10" r="1" fill="currentColor"></circle><circle cx="17" cy="10" r="1" fill="currentColor"></circle></svg>
@@ -32,9 +35,9 @@
     </div>
 
     <div class="top-bar-actions">
-      <span class="status-badge connected">
+      <span class="status-badge connected" title="Connected to Diamond/Lunar Distribution">
         <span class="pulse-dot"></span>
-        Connected to Diamond/Lunar Distribution
+        <span class="status-text">Connected to Diamond/Lunar Distribution</span>
       </span>
       <button class="notification-btn" aria-label="Notifications">
         <i data-lucide="bell"></i>
@@ -52,7 +55,7 @@
 
   <div class="app-container">
     <!-- Sidebar Navigation -->
-    <nav class="sidebar">
+    <nav class="sidebar" id="sidebar" aria-label="Main">
       <ul class="nav-links">
         <li><a href="#" class="nav-item"><i data-lucide="layout-dashboard"></i> <span>Dashboard</span></a></li>
         <li><a href="#" class="nav-item active"><i data-lucide="list-checks"></i> <span>Pull Lists (Active)</span></a></li>
@@ -274,7 +277,7 @@
           <!-- Drawer Action Footer -->
           <div class="drawer-footer">
             <button type="button" class="btn btn-danger-outline" id="btnDeletePullList">
-              <i data-lucide="trash-2"></i> Delete Pull List
+              <i data-lucide="trash-2"></i> <span>Delete<span class="btn-text-extra"> Pull List</span></span>
             </button>
             <div class="footer-right-btns">
               <button type="button" class="btn btn-neutral" id="btnCancelDrawer">Cancel</button>
@@ -285,6 +288,9 @@
       </div>
     </aside>
   </div>
+
+  <!-- Dims the page behind the menu and side panel on smaller screens -->
+  <div class="backdrop" id="backdrop"></div>
 
   <!-- Toast Notification System -->
   <div class="toast-container" id="toastContainer"></div>

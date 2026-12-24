@@ -449,7 +449,8 @@ body.drawer-open .main-content {
   min-width: 240px;
 }
 
-.search-filter i {
+.search-filter i,
+.search-filter svg {
   position: absolute;
   left: 12px;
   color: var(--text-muted);
@@ -752,8 +753,10 @@ body.drawer-open .main-content {
 .side-drawer {
   position: fixed;
   top: var(--topbar-height);
-  right: -100%; /* Hidden off-screen by default */
-  width: var(--drawer-width);
+  right: 0;
+  width: min(var(--drawer-width), 100%);
+  transform: translateX(100%); /* Hidden off-screen by default */
+  visibility: hidden;
   bottom: 0;
   background-color: var(--bg-surface);
   border-left: 1px solid var(--border-color);
@@ -761,11 +764,13 @@ body.drawer-open .main-content {
   z-index: 110;
   display: flex;
   flex-direction: column;
-  transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0.3s;
 }
 
 body.drawer-open .side-drawer {
-  right: 0;
+  transform: none;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 .drawer-header {
@@ -1176,24 +1181,383 @@ body.drawer-open .side-drawer {
   to { transform: translateX(0); opacity: 1; }
 }
 
-/* Responsive Media Queries */
-@media (max-width: 1120px) {
-  body.drawer-open .main-content {
-    margin-right: 0;
+/* ==========================================================================
+   Responsive layout
+   1200px  top bar condenses
+   1120px  side panel overlays the page instead of pushing it
+   1024px  sidebar becomes a slide-out menu
+    768px  phone layout: full-screen side panel, larger touch targets
+   The subscriber table turns into cards based on the space it actually has
+   (container query), so it also adapts when the side panel is open.
+   ========================================================================== */
+.menu-btn {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background-color: rgba(3, 7, 18, 0.65);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0s 0.25s;
+}
+
+.top-bar { gap: 16px; }
+.logo-area, .top-bar-actions { flex: none; }
+.search-global { flex: 0 1 420px; min-width: 0; }
+.main-content, .form-field, .drawer-title-left, .drawer-title-meta { min-width: 0; }
+.drawer-title-right { flex: none; }
+.drawer-title-left .comic-cover-thumb { flex: none; width: 34px !important; height: 40px !important; }
+.drawer-title-name { overflow-wrap: anywhere; }
+.mt-2 { margin-top: 10px; }
+.status-pill { white-space: nowrap; }
+
+:is(button, a, select, input):focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+}
+
+.checkbox-container input:focus-visible ~ .checkmark {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+}
+
+.workspace-card {
+  container: workspace / inline-size;
+}
+
+/* Header, tabs and filters stack when the card is narrow */
+@container workspace (max-width: 860px) {
+  .workspace-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .tab-bar {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tab-bar::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex: 1 0 auto;
+    white-space: nowrap;
+  }
+
+  .filters-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .search-filter,
+  .btn-new-pull {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .filter-group:not(.search-filter) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .filter-group select {
+    width: 100%;
+    text-overflow: ellipsis;
+  }
+
+  /* Table rows become cards */
+  .table-container { overflow: visible; }
+
+  .pull-list-table,
+  .pull-list-table tbody { display: block; }
+
+  .pull-list-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .pull-list-table tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 12px;
+  }
+
+  .pull-list-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+    align-content: start;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.02);
+  }
+
+  .pull-list-table td {
+    display: block;
+    padding: 0;
+    border: none;
+    min-width: 0;
+  }
+
+  .pull-list-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .pull-list-table td[data-label="Subscriber"]::before,
+  .pull-list-table td[data-label="Actions"]::before { display: none; }
+
+  .pull-list-table td[data-label="Subscriber"],
+  .pull-list-table td[data-label="Subscribed Titles"],
+  .pull-list-table td[data-label="Actions"],
+  .pull-list-table td[colspan] { grid-column: 1 / -1; }
+
+  .pull-list-table td[data-label="Subscriber"] { order: -2; }
+  .pull-list-table td[data-label="Subscribed Titles"] { order: -1; }
+  .pull-list-table td[data-label="Actions"] { order: 1; }
+
+  .pull-list-table tr:has(td[colspan]) { grid-column: 1 / -1; }
+
+  .sub-info { min-width: 0; }
+  .sub-email { overflow-wrap: anywhere; }
+  .sub-box { white-space: nowrap; }
+
+  .covers-preview-list .comic-cover-thumb {
+    width: 52px;
+    height: 56px;
+  }
+
+  .row-actions {
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .action-btn {
+    flex: 1;
+    height: 44px;
+    border: 1px solid var(--border-color);
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1200px) {
+  .status-badge { padding: 9px; }
+  .status-text { display: none; }
+}
+
+@media (max-width: 1120px) {
+  body.drawer-open { overflow: hidden; }
+
+  body.drawer-open .main-content { margin-right: 0; }
+
+  body.drawer-open .backdrop {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  /* Keep Save and Cancel in reach while the form scrolls */
+  .drawer-content { padding-bottom: 0; }
+
+  .drawer-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin: 0 -20px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .menu-btn { display: flex; }
+
   .sidebar {
-    width: 60px;
+    width: min(280px, 82vw);
+    z-index: 98;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s 0.25s;
   }
-  .sidebar span {
-    display: none;
+
+  body.menu-open { overflow: hidden; }
+
+  body.menu-open .sidebar {
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
   }
-  .main-content {
-    margin-left: 60px;
+
+  body.menu-open .backdrop {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
   }
-  .search-global {
-    display: none;
+
+  .main-content { margin-left: 0; }
+
+  .nav-item { min-height: 44px; }
+}
+
+@media (max-width: 768px) {
+  :root { --topbar-height: 60px; }
+
+  .top-bar {
+    padding: 0 16px;
+    gap: 8px;
+  }
+
+  .logo-area { flex: 1 1 auto; min-width: 0; gap: 10px; }
+  .logo-icon { flex: none; width: 34px; height: 34px; }
+  .logo-text { min-width: 0; }
+  .logo-text h1 { font-size: 1.35rem; white-space: nowrap; }
+  .logo-text p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* The filter box below searches the same fields */
+  .search-global,
+  .user-info { display: none; }
+
+  .top-bar-actions { gap: 8px; }
+  .user-profile { border-left: none; padding-left: 0; }
+  .notification-btn { width: 44px; height: 44px; }
+
+  .main-content { padding: 16px; }
+
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .metric-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .metric-icon { width: 36px; height: 36px; }
+  .metric-data h2 { font-size: 1.25rem; }
+  .metric-title { text-transform: none; letter-spacing: 0; }
+
+  .workspace-card { padding: 16px; }
+
+  /* 16px text stops iOS zooming in when a field is tapped */
+  .search-filter input,
+  .filter-group select,
+  .form-input,
+  .form-input-small,
+  .form-select,
+  .form-select-status {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .btn,
+  .tab-btn { min-height: 44px; }
+
+  /* Side panel fills the screen */
+  .side-drawer {
+    top: 0;
+    width: 100%;
+    border-left: none;
+  }
+
+  .drawer-header { padding: 10px 16px; gap: 12px; }
+  .drawer-header h3 { min-width: 0; overflow-wrap: anywhere; }
+
+  .btn-close-drawer {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+  }
+
+  .drawer-content { padding: 16px 16px 0; }
+
+  .drawer-footer {
+    margin: 0 -16px;
+    padding: 12px 16px;
+    gap: 8px;
+  }
+
+  .sub-meta-row { flex-wrap: wrap; }
+  #formSubEmail { order: 1; flex: 1 0 100%; }
+  #formSubBox, .form-select-status { flex: 1 1 0; width: auto; min-width: 0; }
+
+  .checkbox-row { flex-wrap: wrap; gap: 0 20px; }
+
+  .checkbox-container {
+    min-height: 44px;
+    font-size: 0.85rem;
+  }
+
+  .subscribed-titles-scroller { max-height: none; }
+
+  .qty-btn { width: 40px; height: 44px; font-size: 1rem; }
+  .btn-remove-title { width: 40px; height: 44px; }
+
+  /* Toasts sit at the top so they never cover the Save button */
+  .toast-container {
+    top: 12px;
+    bottom: auto;
+    left: 12px;
+    right: 12px;
+  }
+
+  .toast { min-width: 0; }
+}
+
+@media (max-width: 480px) {
+  .logo-text p { display: none; }
+
+  .subscriber-meta-box { flex-direction: column; }
+
+  .status-badge,
+  .btn-text-extra,
+  .btn-danger-outline svg { display: none; }
+
+  .drawer-footer .btn { padding: 8px 12px; white-space: nowrap; }
+  .footer-right-btns { flex: 1; }
+  .footer-right-btns .btn-accent { flex: 1; }
+}
+
+/* Phones held sideways: give the form the height back */
+@media (max-height: 500px) and (max-width: 1120px) {
+  .side-drawer { top: 0; }
+  .drawer-header { padding: 6px 16px; }
+  .drawer-tab-btn { padding: 8px; }
+  .drawer-footer { position: static; }
+}
+
+@media (max-width: 360px) {
+  .logo-icon { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

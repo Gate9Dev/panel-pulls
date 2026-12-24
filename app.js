@@ -104,6 +104,11 @@ const btnAddTitleToList = document.getElementById("btnAddTitleToList");
 const drawerTitlesList = document.getElementById("drawerTitlesList");
 const drawerAvatar = document.getElementById("drawerAvatar");
 
+const btnMenu = document.getElementById("btnMenu");
+const sidebar = document.getElementById("sidebar");
+const backdrop = document.getElementById("backdrop");
+let drawerOpener = null; // element to return focus to when the drawer closes
+
 // Draw icons if the Lucide CDN script loaded; the app still works without them
 function refreshIcons() {
   if (window.lucide) window.lucide.createIcons();
@@ -143,7 +148,32 @@ document.addEventListener("DOMContentLoaded", () => {
   btnAddTitleToList.addEventListener("click", addTitleToDrawerList);
   btnSavePullList.addEventListener("click", savePullList);
   btnDeletePullList.addEventListener("click", deleteCurrentPullList);
+
+  // Slide-out menu (small screens)
+  btnMenu.addEventListener("click", () => setMenuOpen(!document.body.classList.contains("menu-open")));
+  sidebar.addEventListener("click", (e) => {
+    if (e.target.closest(".nav-item")) setMenuOpen(false);
+  });
+  backdrop.addEventListener("click", closeOverlays);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeOverlays();
+  });
+  window.matchMedia("(min-width: 1025px)").addEventListener("change", () => setMenuOpen(false));
 });
+
+function setMenuOpen(open) {
+  document.body.classList.toggle("menu-open", open);
+  btnMenu.setAttribute("aria-expanded", String(open));
+}
+
+function closeOverlays() {
+  if (document.body.classList.contains("menu-open")) {
+    setMenuOpen(false);
+    btnMenu.focus();
+  } else if (document.body.classList.contains("drawer-open")) {
+    closeDrawer();
+  }
+}
 
 // Toast system
 function showToast(message, type = "success") {
@@ -240,7 +270,7 @@ function renderTable() {
 
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td>
+      <td data-label="Subscriber">
         <div class="subscriber-cell">
           <img src="${item.avatar}" alt="" class="sub-avatar">
           <div class="sub-info">
@@ -252,28 +282,28 @@ function renderTable() {
           </div>
         </div>
       </td>
-      <td>
+      <td data-label="Pull Count">
         <span class="pull-count-badge">${totalPullCount}</span>
       </td>
-      <td>
+      <td data-label="Subscribed Titles">
         <div class="covers-preview-list">
           ${coversMarkup}
           ${remainingBadge}
         </div>
       </td>
-      <td><span style="color: var(--text-secondary); font-size: 0.8rem;">${item.variantPref}</span></td>
-      <td>
+      <td data-label="Variant Pref"><span style="color: var(--text-secondary); font-size: 0.8rem;">${item.variantPref}</span></td>
+      <td data-label="Hold Status">
         <span class="status-pill ${item.status.toLowerCase().replace(" ", "-")}">
           ${item.status}
         </span>
       </td>
-      <td style="color: var(--text-muted); font-size: 0.8rem;">${item.lastPickedUp}</td>
-      <td>
+      <td data-label="Last Picked Up" style="color: var(--text-muted); font-size: 0.8rem;">${item.lastPickedUp}</td>
+      <td data-label="Actions">
         <div class="row-actions">
-          <button class="action-btn edit" onclick="openEditDrawer('${item.id}')" title="Edit Pull List">
+          <button class="action-btn edit" onclick="openEditDrawer('${item.id}')" title="Edit Pull List" aria-label="Edit pull list for ${item.name}">
             <i data-lucide="pencil"></i>
           </button>
-          <button class="action-btn delete" onclick="deletePullList('${item.id}')" title="Delete Pull List">
+          <button class="action-btn delete" onclick="deletePullList('${item.id}')" title="Delete Pull List" aria-label="Delete pull list for ${item.name}">
             <i data-lucide="trash-2"></i>
           </button>
         </div>
@@ -304,7 +334,7 @@ function openCreateDrawer() {
   btnSavePullList.textContent = "Create Pull List";
   
   renderDrawerTitles();
-  document.body.classList.add("drawer-open");
+  showDrawer();
 }
 
 // CRUD: UPDATE - Open Drawer for Editing
@@ -329,11 +359,21 @@ function openEditDrawer(id) {
   btnSavePullList.textContent = "Save Changes";
 
   renderDrawerTitles();
+  showDrawer();
+}
+
+function showDrawer() {
+  setMenuOpen(false);
+  drawerOpener = document.activeElement;
   document.body.classList.add("drawer-open");
+  drawer.querySelector(".drawer-content").scrollTop = 0;
+  btnCloseDrawer.focus({ preventScroll: true });
 }
 
 function closeDrawer() {
   document.body.classList.remove("drawer-open");
+  if (drawerOpener && drawerOpener.isConnected) drawerOpener.focus({ preventScroll: true });
+  drawerOpener = null;
 }
 
 // Drawer: Add comic series to the current pull list
@@ -398,11 +438,11 @@ function renderDrawerTitles() {
       </div>
       <div class="drawer-title-right">
         <div class="qty-counter">
-          <button class="qty-btn" onclick="updateTitleQty(${index}, -1)">-</button>
+          <button class="qty-btn" aria-label="Decrease quantity" onclick="updateTitleQty(${index}, -1)">-</button>
           <span class="qty-val">${t.qty}</span>
-          <button class="qty-btn" onclick="updateTitleQty(${index}, 1)">+</button>
+          <button class="qty-btn" aria-label="Increase quantity" onclick="updateTitleQty(${index}, 1)">+</button>
         </div>
-        <button class="btn-remove-title" onclick="removeTitleFromDrawer(${index})" title="Remove Title">
+        <button class="btn-remove-title" onclick="removeTitleFromDrawer(${index})" title="Remove Title" aria-label="Remove ${t.name}">
           <i data-lucide="x"></i>
         </button>
       </div>
